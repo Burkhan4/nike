@@ -1,7 +1,7 @@
 import React from "react";
 import Twitter from "../assets/svg/Twitter.svg?react";
 import Facebook from "../assets/svg/Facebook.svg?react";
-import Youtube from "../assets/svg/Youtube.svg?react";
+import Youtube from "../assets/svg/YouTube.svg?react";
 import Instagram from "../assets/svg/Instagram.svg?react";
 
 const Footer = () => {
