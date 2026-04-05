@@ -1,4 +1,58 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import productService from '../service/product.service';
+
 const HomePage = () => {
+  const navigate = useNavigate();
+  const [products, setProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const itemsPerPage = 3;
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setIsLoading(true);
+        const data = await productService.getProduct();
+        setProducts(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+        setProducts([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const totalPages = Math.ceil(products.length / itemsPerPage);
+  const startIndex = currentPage * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentProducts = products.slice(startIndex, endIndex);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages - 1) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const formatPrice = (price) => {
+    return `₹ ${(price * 80).toFixed(0)}`; // Convert to INR
+  };
+
+  const getImageUrl = (imagePath) => {
+    if (!imagePath) return '/img/cart1.png'; // fallback image
+    if (imagePath.startsWith('http')) return imagePath;
+    return `http://localhost:5000${imagePath}`;
+  };
+
   return (
     <section>
       <div className="container">
@@ -33,47 +87,41 @@ const HomePage = () => {
             </h2>
             <div className="flex items-center gap-3">
               <p className="text-[15px] text-[#111111] font-medium">Shop</p>
-              <img className="cursor-pointer" src="/svg/left.svg" alt="" />
-              <img className="cursor-pointer" src="/svg/right.svg" alt="" />
+              <img 
+                className="cursor-pointer" 
+                src="/svg/left.svg" 
+                alt="Previous" 
+                onClick={handlePrevPage}
+                style={{ opacity: currentPage === 0 ? 0.5 : 1, cursor: currentPage === 0 ? 'not-allowed' : 'pointer' }}
+              />
+              <img 
+                className="cursor-pointer" 
+                src="/svg/right.svg" 
+                alt="Next" 
+                onClick={handleNextPage}
+                style={{ opacity: currentPage === totalPages - 1 ? 0.5 : 1, cursor: currentPage === totalPages - 1 ? 'not-allowed' : 'pointer' }}
+              />
             </div>
           </div>
           <div className="grid grid-cols-3 mb-28.5">
-            <div className="max-w-110.5">
-              <img src="/img/cart1.png" alt="" />
-              <div className="flex justify-between items-center mt-5 pr-4">
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  Nike Air Max Pulse
-                </h2>
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  ₹ 13 995
-                </h2>
+            {currentProducts.map((product) => (
+              <div 
+                key={product.id} 
+                className="max-w-110.5 cursor-pointer hover:opacity-80 transition"
+                onClick={() => navigate(`/products/${product.id}`)}
+              >
+                <img src={getImageUrl(product.image)} alt={product.name} />
+                <div className="flex justify-between items-center mt-5 pr-4">
+                  <h2 className="text-[15px] text-[#111111] font-medium">
+                    {product.name}
+                  </h2>
+                  <h2 className="text-[15px] text-[#111111] font-medium">
+                    {formatPrice(product.price)}
+                  </h2>
+                </div>
+                <p className="text-[15px] text-[#757575]">{product.category}</p>
               </div>
-              <p className="text-[15px] text-[#757575]">Women's Shoes</p>
-            </div>
-            <div className="max-w-110.5">
-              <img src="/img/cart1.png" alt="" />
-              <div className="flex justify-between items-center mt-5 pr-4">
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  Nike Air Max Pulse
-                </h2>
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  ₹ 13 995
-                </h2>
-              </div>
-              <p className="text-[15px] text-[#757575]">Men's Shoes</p>
-            </div>
-            <div className="max-w-110.5">
-              <img src="/img/cart2.png" alt="" />
-              <div className="flex justify-between items-center mt-5 pr-4">
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  Nike Air Max 97 SE
-                </h2>
-                <h2 className="text-[15px] text-[#111111] font-medium">
-                  ₹ 16 995
-                </h2>
-              </div>
-              <p className="text-[15px] text-[#757575]">Men's Shoes</p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
