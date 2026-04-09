@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   return (
@@ -24,9 +25,9 @@ const Navbar = () => {
               Join Us
             </a>
             <span className="text-gray-300">|</span>
-            <a href="#" className="hover:opacity-60">
+            <Link to="/admin" className="hover:opacity-60">
               Sign In
-            </a>
+            </Link>
           </div>
         </div>
       </div>
